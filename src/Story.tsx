@@ -18,6 +18,7 @@ export function Story({ start, onClose }: { start: number; onClose: () => void }
   const videoRef = useRef<HTMLVideoElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const againRef = useRef<HTMLButtonElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
 
   const item = MEDIA[idx];
   const last = MEDIA.length - 1;
@@ -156,7 +157,11 @@ export function Story({ start, onClose }: { start: number; onClose: () => void }
     const dy = e.clientY - g.y;
     if (dy > 90 && Math.abs(dy) > Math.abs(dx)) return onClose();
     if (Math.abs(dx) > 60) return dx < 0 ? next() : prev();
-    e.clientX < window.innerWidth / 3 ? prev() : next();
+    // Chạm 1/3 bên trái khung ảnh = lùi, còn lại = tới (tính theo khung, đúng cả trên PC)
+    const r = frameRef.current?.getBoundingClientRect();
+    const left = r ? r.left : 0;
+    const width = r ? r.width : window.innerWidth;
+    e.clientX < left + width / 3 ? prev() : next();
   };
   const onPointerCancel = () => {
     const g = gesture.current;
@@ -179,6 +184,7 @@ export function Story({ start, onClose }: { start: number; onClose: () => void }
     >
       <div className="backdrop" style={{ backgroundImage: `url("${thumbOf(item)}")` }} />
 
+      <div className="frame" ref={frameRef}>
       <div className="stage">
         {item.type === "video" ? (
           <video
@@ -233,6 +239,7 @@ export function Story({ start, onClose }: { start: number; onClose: () => void }
           </div>
         </div>
       )}
+      </div>
     </section>
   );
 }
